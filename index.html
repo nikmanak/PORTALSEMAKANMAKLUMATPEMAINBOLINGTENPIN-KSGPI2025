@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carian Pemain</title>
+    <style>
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        input#searchInput {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input#searchInput:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        .message {
+            text-align: center;
+            margin-top: 15px;
+            font-style: italic;
+            color: #888;
+        }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th {
+            background: #007bff;
+            color: #fff;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+            transition: background-color 0.2s;
+        }
+        @media (max-width: 600px) {
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+            thead tr {
+                position: absolute;
+                top: -9999px;
+                left: -9999px;
+            }
+            tr {
+                border: 1px solid #ccc;
+                margin-bottom: 15px;
+                border-radius: 8px;
+                overflow: hidden;
+            }
+            td {
+                border: none;
+                border-bottom: 1px solid #eee;
+                position: relative;
+                padding-left: 50%;
+                text-align: right;
+            }
+            td:before {
+                content: attr(data-label);
+                position: absolute;
+                left: 0;
+                width: 45%;
+                padding-left: 15px;
+                font-weight: bold;
+                text-align: left;
+                color: #555;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>PORTAL SEMAKAN MAKLUMAT PEMAIN BOLING TENPIN</h2><h2>KSGPI PERINGKAT NEGERI SABAH 2025</h2>
+        <input type="text" id="searchInput" placeholder="Masukkan Nombor atau Nama Pemain" onkeyup="searchPlayer()">
+        <p class="message" id="searchMessage" style="display:none;">Masukkan butiran pemain untuk carian.</p>
+        <table id="resultTable">
+            <thead>
+                <tr>
+                    <th>Daerah</th>
+                    <th>No. Pemain</th>
+                    <th>Nama Pemain</th>
+                    <th>Acara</th>
+                    <th>Lorong</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script>
+        // Menggabungkan semua data pemain ke dalam satu tatasusunan (array)
+        const players = [
+            // ================= INDIVIDU (LELAKI) =================
+            { daerah: 'BEAUFORT', noPemain: 'E001', namaPemain: 'WAN FAZRIZAL BIN ATAN', lorong: '16', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'BEAUFORT', noPemain: 'E002', namaPemain: 'HERWAN BIN HARUN', lorong: '7A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'BEAUFORT', noPemain: 'E003', namaPemain: 'MOHD SAHRIL BIN KASIM HAWAR', lorong: '22A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'BELURAN', noPemain: 'J001', namaPemain: 'MOHD NADIY BIN AG KASSIM', lorong: '6', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'BELURAN', noPemain: 'J002', namaPemain: 'SHARIF MOHD FARID BIN SHARIF BASA', lorong: '21', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'BELURAN', noPemain: 'J003', namaPemain: 'MOHD FAHMY BIN MAHMUR', lorong: '12A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'KENINGAU', noPemain: 'A001', namaPemain: 'MUHAMMAD SYUKERI BIN MOHAMED RAZIF', lorong: '9', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'KENINGAU', noPemain: 'A002', namaPemain: 'YUSUF BIN HJ LAHADI', lorong: '24', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'KENINGAU', noPemain: 'A003', namaPemain: 'SADID BIN JANING', lorong: '15A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y001', namaPemain: 'MOHAMAD TUAH BIN ABDUL LATIF', lorong: '10', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y002', namaPemain: 'AMDIN BIN ATOH', lorong: '25', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y003', namaPemain: 'MOHD FAKRUL HADI BIN MARHADI', lorong: '16A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S001', namaPemain: 'MUSTAPHA KAMAL BIN HASSAN', lorong: '5', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S002', namaPemain: 'MOHAMMED SALLEHUDIN BIN RUDIN', lorong: '20', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S003', namaPemain: 'SAHRIL ALIJAN BIN JUNAIDI', lorong: '11A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'KUNAK', noPemain: 'T001', namaPemain: 'MOHAMMAD NASHAH BIN ABDUL SALIN', lorong: '11', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'KUNAK', noPemain: 'T002', namaPemain: 'AZRI FAUZI BIN ALI MASHUDI', lorong: '24A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'KUNAK', noPemain: 'T003', namaPemain: 'AMINUDDIN BIN MOHD NOR', lorong: '17A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P001', namaPemain: 'NURRUL HAFIZUL BIN CHE HUSIN', lorong: '8', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P002', namaPemain: 'MOHD NAZRUL MUBIN BIN MOHD ALIS', lorong: '23', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P003', namaPemain: 'MOHAMMAD NORHISYAM BIN TIKA', lorong: '14A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'PAPAR', noPemain: 'M001', namaPemain: 'MOHD SAIFUL BIN AHMAD', lorong: '15', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'PAPAR', noPemain: 'M002', namaPemain: 'ABD RAHMAN BIN ABDUL LAH', lorong: '24', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'PAPAR', noPemain: 'M003', namaPemain: 'ZULKIFLI BIN ALING', lorong: '21A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'PENAMPANG', noPemain: 'U001', namaPemain: 'SUHAINEH BIN SAINAN', lorong: '12', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'PENAMPANG', noPemain: 'U002', namaPemain: 'MUHAMMAD FATHI BIN ABDUL RAHMAN', lorong: '3A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'PENAMPANG', noPemain: 'U003', namaPemain: 'MOHD ASRI BIN MADAN', lorong: '18A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'RANAU', noPemain: 'B001', namaPemain: 'ANIS IZZUDDIN BIN HAZELLAH@BAHARI', lorong: '13', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'RANAU', noPemain: 'B002', namaPemain: 'MUHAMMAD ZIKRUL HAKIM BIN ABDUL RAHIM', lorong: '4A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'RANAU', noPemain: 'B003', namaPemain: 'MUHAMMAD AZIRUL BIN JUMSIN', lorong: '19A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'SANDAKAN', noPemain: 'G001', namaPemain: 'MD HIDAYAT BIN OTHMAN', lorong: '3', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'SANDAKAN', noPemain: 'G002', namaPemain: 'MOHD ZAIDI BIN DONI', lorong: '18', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'SANDAKAN', noPemain: 'G003', namaPemain: 'ZULHELMIE BIN SAPIUDDIN', lorong: '9A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'SEMPORNA', noPemain: 'Q001', namaPemain: 'MOHAMMAD AZLAN BIN NORUDIN', lorong: '17', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'SEMPORNA', noPemain: 'Q002', namaPemain: 'ROSSANDDY BIN YACOB', lorong: '23A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'SPI JPNS', noPemain: 'SA001', namaPemain: 'MOHD NIEZAM BIN TAHIR', lorong: '14', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'SPI JPNS', noPemain: 'SA002', namaPemain: 'CHE NOOR MAZLAN BIN CHE MOHD NOOR', lorong: '5A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'SPI JPNS', noPemain: 'SA003', namaPemain: 'ABD. WAHAB BIN ABD HAMID', lorong: '20A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'TENOM', noPemain: 'F001', namaPemain: 'MOHAMAD FARHAN BIN MOHAMED YUSOP', lorong: '7', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'TENOM', noPemain: 'F002', namaPemain: 'AHMAD FAWWAZ BIN ALI', lorong: '22', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'TENOM', noPemain: 'F003', namaPemain: 'AZHAR BIN JISMIL', lorong: '13A', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'TUARAN', noPemain: 'W001', namaPemain: 'MUHAMMAD HAFIZUDDIN BIN MUSTAFA', lorong: '4', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'TUARAN', noPemain: 'W002', namaPemain: 'MOHD ROSDI BIN HAJI ISMAIL', lorong: '19', acara: 'INDIVIDU (LELAKI)' },
+            { daerah: 'TUARAN', noPemain: 'W003', namaPemain: 'NORHAFIZ BIN MADNIN', lorong: '10A', acara: 'INDIVIDU (LELAKI)' },
+
+            // ================= TRIO (LELAKI) =================
+            { daerah: 'BEAUFORT', noPemain: 'E001', namaPemain: 'WAN FAZRIZAL BIN ATAN', lorong: '11', acara: 'TRIO (LELAKI)' },
+            { daerah: 'BEAUFORT', noPemain: 'E002', namaPemain: 'HERWAN BIN HARUN', lorong: '11', acara: 'TRIO (LELAKI)' },
+            { daerah: 'BEAUFORT', noPemain: 'E003', namaPemain: 'MOHD SAHRIL BIN KASIM HAWAR', lorong: '11', acara: 'TRIO (LELAKI)' },
+            { daerah: 'BELURAN', noPemain: 'J001', namaPemain: 'MOHD NADIY BIN AG KASSIM', lorong: '5', acara: 'TRIO (LELAKI)' },
+            { daerah: 'BELURAN', noPemain: 'J002', namaPemain: 'SHARIF MOHD FARID BIN SHARIF BASA', lorong: '5', acara: 'TRIO (LELAKI)' },
+            { daerah: 'BELURAN', noPemain: 'J003', namaPemain: 'MOHD FAHMY BIN MAHMUR', lorong: '5', acara: 'TRIO (LELAKI)' },
+            { daerah: 'KENINGAU', noPemain: 'A001', namaPemain: 'MUHAMMAD SYUKERI BIN MOHAMED RAZIF', lorong: '7', acara: 'TRIO (LELAKI)' },
+            { daerah: 'KENINGAU', noPemain: 'A002', namaPemain: 'YUSUF BIN HJ LAHADI', lorong: '7', acara: 'TRIO (LELAKI)' },
+            { daerah: 'KENINGAU', noPemain: 'A003', namaPemain: 'SADID BIN JANING', lorong: '7', acara: 'TRIO (LELAKI)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y001', namaPemain: 'MOHAMAD TUAH BIN ABDUL LATIF', lorong: '15', acara: 'TRIO (LELAKI)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y002', namaPemain: 'AMDIN BIN ATOH', lorong: '15', acara: 'TRIO (LELAKI)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y003', namaPemain: 'MOHD FAKRUL HADI BIN MARHADI', lorong: '15', acara: 'TRIO (LELAKI)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S001', namaPemain: 'MUSTAPHA KAMAL BIN HASSAN', lorong: '4', acara: 'TRIO (LELAKI)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S002', namaPemain: 'MOHAMMED SALLEHUDIN BIN RUDIN', lorong: '4', acara: 'TRIO (LELAKI)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S003', namaPemain: 'SAHRIL ALIJAN BIN JUNAIDI', lorong: '4', acara: 'TRIO (LELAKI)' },
+            { daerah: 'KUNAK', noPemain: 'T001', namaPemain: 'MOHAMMAD NASHAH BIN ABDUL SALIN', lorong: '12', acara: 'TRIO (LELAKI)' },
+            { daerah: 'KUNAK', noPemain: 'T002', namaPemain: 'AZRI FAUZI BIN ALI MASHUDI', lorong: '12', acara: 'TRIO (LELAKI)' },
+            { daerah: 'KUNAK', noPemain: 'T003', namaPemain: 'AMINUDDIN BIN MOHD NOR', lorong: '12', acara: 'TRIO (LELAKI)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P001', namaPemain: 'NURRUL HAFIZUL BIN CHE HUSIN', lorong: '14', acara: 'TRIO (LELAKI)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P002', namaPemain: 'MOHD NAZRUL MUBIN BIN MOHD ALIS', lorong: '14', acara: 'TRIO (LELAKI)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P003', namaPemain: 'MOHAMMAD NORHISYAM BIN TIKA', lorong: '14', acara: 'TRIO (LELAKI)' },
+            { daerah: 'PAPAR', noPemain: 'M001', namaPemain: 'MOHD SAIFUL BIN AHMAD', lorong: '8', acara: 'TRIO (LELAKI)' },
+            { daerah: 'PAPAR', noPemain: 'M002', namaPemain: 'ABD RAHMAN BIN ABDUL LAH', lorong: '8', acara: 'TRIO (LELAKI)' },
+            { daerah: 'PAPAR', noPemain: 'M003', namaPemain: 'MOHD SYUKOR BIN ADENAN', lorong: '8', acara: 'TRIO (LELAKI)' },
+            { daerah: 'PENAMPANG', noPemain: 'U001', namaPemain: 'SUHAINEH BIN SAINAN', lorong: '3', acara: 'TRIO (LELAKI)' },
+            { daerah: 'PENAMPANG', noPemain: 'U002', namaPemain: 'MUHAMMAD FATHI BIN ABDUL RAHMAN', lorong: '3', acara: 'TRIO (LELAKI)' },
+            { daerah: 'PENAMPANG', noPemain: 'U003', namaPemain: 'MOHD ASRI BIN MADAN', lorong: '3', acara: 'TRIO (LELAKI)' },
+            { daerah: 'RANAU', noPemain: 'B001', namaPemain: 'ANIS IZZUDDIN BIN HAZELLAH@BAHARI', lorong: '13', acara: 'TRIO (LELAKI)' },
+            { daerah: 'RANAU', noPemain: 'B002', namaPemain: 'MUHAMMAD ZIKRUL HAKIM BIN ABDUL RAHIM', lorong: '13', acara: 'TRIO (LELAKI)' },
+            { daerah: 'RANAU', noPemain: 'B003', namaPemain: 'MUHAMMAD AZIRUL BIN JUMSIN', lorong: '13', acara: 'TRIO (LELAKI)' },
+            { daerah: 'SANDAKAN', noPemain: 'G001', namaPemain: 'MD HIDAYAT BIN OTHMAN', lorong: '6', acara: 'TRIO (LELAKI)' },
+            { daerah: 'SANDAKAN', noPemain: 'G002', namaPemain: 'MOHD ZAIDI BIN DONI', lorong: '6', acara: 'TRIO (LELAKI)' },
+            { daerah: 'SANDAKAN', noPemain: 'G003', namaPemain: 'ZULHELMIE BIN SAPIUDDIN', lorong: '6', acara: 'TRIO (LELAKI)' },
+            { daerah: 'SEMPORNA', noPemain: 'Q001', namaPemain: 'MOHAMMAD AZLAN BIN NORUDIN', lorong: '10', acara: 'TRIO (LELAKI)' },
+            { daerah: 'SEMPORNA', noPemain: 'Q002', namaPemain: 'ROSSANDDY BIN YACOB', lorong: '10', acara: 'TRIO (LELAKI)' },
+            { daerah: 'SEMPORNA', noPemain: 'Q003', namaPemain: 'FAUZI BIN ABDUL HAMID', lorong: '10', acara: 'TRIO (LELAKI)' },
+            { daerah: 'SPI JPNS', noPemain: 'SA001', namaPemain: 'MOHD NIEZAM BIN TAHIR', lorong: '2', acara: 'TRIO (LELAKI)' },
+            { daerah: 'SPI JPNS', noPemain: 'SA002', namaPemain: 'CHE NOOR MAZLAN BIN CHE MOHD NOOR', lorong: '2', acara: 'TRIO (LELAKI)' },
+            { daerah: 'SPI JPNS', noPemain: 'SA003', namaPemain: 'ABD. WAHAB BIN ABD HAMID', lorong: '2', acara: 'TRIO (LELAKI)' },
+            { daerah: 'TENOM', noPemain: 'F001', namaPemain: 'MOHAMAD FARHAN BIN MOHAMED YUSOP', lorong: '9', acara: 'TRIO (LELAKI)' },
+            { daerah: 'TENOM', noPemain: 'F002', namaPemain: 'AHMAD FAWWAZ BIN ALI', lorong: '9', acara: 'TRIO (LELAKI)' },
+            { daerah: 'TENOM', noPemain: 'F003', namaPemain: 'AZHAR BIN JISMIL', lorong: '9', acara: 'TRIO (LELAKI)' },
+            { daerah: 'TUARAN', noPemain: 'W001', namaPemain: 'MUHAMMAD HAFIZUDDIN BIN MUSTAFA', lorong: '16', acara: 'TRIO (LELAKI)' },
+            { daerah: 'TUARAN', noPemain: 'W002', namaPemain: 'MOHD ROSDI BIN HAJI ISMAIL', lorong: '16', acara: 'TRIO (LELAKI)' },
+            { daerah: 'TUARAN', noPemain: 'W003', namaPemain: 'NORHAFIZ BIN MADNIN', lorong: '16', acara: 'TRIO (LELAKI)' },
+
+            // ================= INDIVIDU (WANITA) =================
+            { daerah: 'BEAUFORT', noPemain: 'E004', namaPemain: 'NUURUL AINI BINTI MAT', lorong: '4', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'BEAUFORT', noPemain: 'E005', namaPemain: 'HASLINDA BINTI KAMARUDIN', lorong: '17', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'BEAUFORT', noPemain: 'E006', namaPemain: 'LAILA KHALIDAH BINTI MOHD MAAMOR', lorong: '6A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'BELURAN', noPemain: 'J004', namaPemain: 'MAHANI BINTI MAJID', lorong: '14', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'BELURAN', noPemain: 'J005', namaPemain: 'JALIFAH BINTI PAIMIN', lorong: '3A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'BELURAN', noPemain: 'J006', namaPemain: 'MAHANI BINTI M. GANI', lorong: '16A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'KENINGAU', noPemain: 'A004', namaPemain: 'SAFIAH SALWA BINTI KAIPIN', lorong: '5', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'KENINGAU', noPemain: 'A005', namaPemain: 'MASTURAH BINTI MOHD ABD TAHAR', lorong: '18', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'KENINGAU', noPemain: 'A006', namaPemain: 'NURFARHANA', lorong: '7A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y004', namaPemain: 'NIK NOOR ASWANI BT NIK DAUD', lorong: '10', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y005', namaPemain: 'ADIBAH BINTI AHMAD', lorong: '18A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y006', namaPemain: 'NABILA FARHANA BINTI AHMAD', lorong: '12A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S004', namaPemain: 'SARINAH BINTI SABLI', lorong: '8', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S005', namaPemain: 'AZRINA BINTI ADNAN', lorong: '21', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S006', namaPemain: 'SABAHIYAH BINTI ABG GHANI', lorong: '10A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'KUNAK', noPemain: 'T004', namaPemain: 'NUR MARIATUL QIBTIAH BINTI AHMAD ZABIDI', lorong: '15', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'KUNAK', noPemain: 'T005', namaPemain: 'NURUL AMIRA BINTI MOHD SAIFUL', lorong: '20A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'KUNAK', noPemain: 'T006', namaPemain: 'AZIMAH BINTI AISAD', lorong: '17A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P004', namaPemain: 'DAYANG SAHFINAH BT ADRIANSAH', lorong: '7', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P005', namaPemain: 'SITI ZAMRAH BINTI BASRI IBRAHIM', lorong: '20', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P006', namaPemain: 'NUR INAYATI BINTI AHMAD HAFID', lorong: '9A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'PAPAR', noPemain: 'M004', namaPemain: 'NURUL FARHANAH BINTI MALAI ALI', lorong: '13', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'PAPAR', noPemain: 'M005', namaPemain: 'SUZANAH HASIM', lorong: '21A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'PAPAR', noPemain: 'M006', namaPemain: 'DAYANG SUHAILA BINTI SALLEH', lorong: '15A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'PENAMPANG', noPemain: 'U004', namaPemain: 'NURUL FATHIAH BINTI AWANG JURI', lorong: '11', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'PENAMPANG', noPemain: 'U005', namaPemain: 'NADIAH NADIRAH BINTI SALPAD', lorong: '19A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'PENAMPANG', noPemain: 'U006', namaPemain: 'NUR IZZATUL HUDA BINTI KAMARULZALIZAN', lorong: '13A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'RANAU', noPemain: 'B004', namaPemain: 'NOOR HANIS BINTI MAHADZIR', lorong: '3', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'RANAU', noPemain: 'B005', namaPemain: 'FAEZATUL AISYAH BINTI JAIDOL', lorong: '16', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'RANAU', noPemain: 'B006', namaPemain: 'MYRA HAIZA BINTI HAJIMIN', lorong: '5A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'SEMPORNA', noPemain: 'Q004', namaPemain: 'ROHAYU BINTI MOHAMAD', lorong: '6', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'SEMPORNA', noPemain: 'Q005', namaPemain: 'NAHDHAH BINTI NADZRI', lorong: '19', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'TENOM', noPemain: 'F004', namaPemain: 'AFRIYANTI BINTI HARMAN', lorong: '9', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'TENOM', noPemain: 'F005', namaPemain: 'MARDIANAH BINTI DULLAH', lorong: '22', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'TENOM', noPemain: 'F006', namaPemain: 'FAUZIAH BINTI RUSLI', lorong: '11A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'TUARAN', noPemain: 'W004', namaPemain: 'MURNI NAJIHAH BINTI HAMZAH', lorong: '12', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'TUARAN', noPemain: 'W005', namaPemain: 'HAZNANY BINTI HORACE', lorong: '20A', acara: 'INDIVIDU (WANITA)' },
+            { daerah: 'TUARAN', noPemain: 'W006', namaPemain: 'NORAFSAH BINTI AWANG KATI', lorong: '14A', acara: 'INDIVIDU (WANITA)' },
+            
+            // ================= TRIO (WANITA) =================
+            { daerah: 'BEAUFORT', noPemain: 'E004', namaPemain: 'NUURUL AINI BINTI MAT', lorong: '14', acara: 'TRIO (WANITA)' },
+            { daerah: 'BEAUFORT', noPemain: 'E005', namaPemain: 'HASLINDA BINTI KAMARUDIN', lorong: '14', acara: 'TRIO (WANITA)' },
+            { daerah: 'BEAUFORT', noPemain: 'E006', namaPemain: 'LAILA KHALIDAH BINTI MOHD MAAMOR', lorong: '14', acara: 'TRIO (WANITA)' },
+            { daerah: 'BELURAN', noPemain: 'J004', namaPemain: 'MAHANI BINTI MAJID', lorong: '8', acara: 'TRIO (WANITA)' },
+            { daerah: 'BELURAN', noPemain: 'J005', namaPemain: 'JALIFAH BINTI PAIMIN', lorong: '8', acara: 'TRIO (WANITA)' },
+            { daerah: 'BELURAN', noPemain: 'J006', namaPemain: 'MAHANI BINTI M. GANI', lorong: '8', acara: 'TRIO (WANITA)' },
+            { daerah: 'KENINGAU', noPemain: 'A004', namaPemain: 'SAFIAH SALWA BINTI KAIPIN', lorong: '10', acara: 'TRIO (WANITA)' },
+            { daerah: 'KENINGAU', noPemain: 'A005', namaPemain: 'MASTURAH BINTI MOHD ABD TAHAR', lorong: '10', acara: 'TRIO (WANITA)' },
+            { daerah: 'KENINGAU', noPemain: 'A006', namaPemain: 'NURFARHANA', lorong: '10', acara: 'TRIO (WANITA)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y004', namaPemain: 'NIK NOOR ASWANI BT NIK DAUD', lorong: '12', acara: 'TRIO (WANITA)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y005', namaPemain: 'ADIBAH BINTI AHMAD', lorong: '12', acara: 'TRIO (WANITA)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y006', namaPemain: 'NABILA FARHANA BINTI AHMAD', lorong: '12', acara: 'TRIO (WANITA)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S004', namaPemain: 'SARINAH BINTI SABLI', lorong: '5', acara: 'TRIO (WANITA)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S005', namaPemain: 'AZRINA BINTI ADNAN', lorong: '5', acara: 'TRIO (WANITA)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S006', namaPemain: 'SABAHIYAH BINTI ABG GHANI', lorong: '5', acara: 'TRIO (WANITA)' },
+            { daerah: 'KUNAK', noPemain: 'T004', namaPemain: 'NUR MARIATUL QIBTIAH BINTI AHMAD ZABIDI', lorong: '17', acara: 'TRIO (WANITA)' },
+            { daerah: 'KUNAK', noPemain: 'T005', namaPemain: 'NURUL AMIRA BINTI MOHD SAIFUL', lorong: '17', acara: 'TRIO (WANITA)' },
+            { daerah: 'KUNAK', noPemain: 'T006', namaPemain: 'SITI MAISARAH BINTI ABDUL MALEK', lorong: '17', acara: 'TRIO (WANITA)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P004', namaPemain: 'DAYANG SAHFINAH BT ADRIANSAH', lorong: '7', acara: 'TRIO (WANITA)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P005', namaPemain: 'SITI ZAMRAH BINTI BASRI IBRAHIM', lorong: '7', acara: 'TRIO (WANITA)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P006', namaPemain: 'NUR INAYATI BINTI AHMAD HAFID', lorong: '7', acara: 'TRIO (WANITA)' },
+            { daerah: 'PAPAR', noPemain: 'M004', namaPemain: 'NURUL FARHANAH BINTI MALAI ALI', lorong: '15', acara: 'TRIO (WANITA)' },
+            { daerah: 'PAPAR', noPemain: 'M005', namaPemain: 'SUZANAH HASIM', lorong: '15', acara: 'TRIO (WANITA)' },
+            { daerah: 'PAPAR', noPemain: 'M006', namaPemain: 'DAYANG SUHAILA BINTI SALLEH', lorong: '15', acara: 'TRIO (WANITA)' },
+            { daerah: 'PENAMPANG', noPemain: 'U004', namaPemain: 'NURUL FATHIAH BINTI AWANG JURI', lorong: '6', acara: 'TRIO (WANITA)' },
+            { daerah: 'PENAMPANG', noPemain: 'U005', namaPemain: 'NADIAH NADIRAH BINTI SALPAD', lorong: '6', acara: 'TRIO (WANITA)' },
+            { daerah: 'PENAMPANG', noPemain: 'U006', namaPemain: 'NUR IZZATUL HUDA BINTI KAMARULZALIZAN', lorong: '6', acara: 'TRIO (WANITA)' },
+            { daerah: 'RANAU', noPemain: 'B004', namaPemain: 'NOOR HANIS BINTI MAHADZIR', lorong: '13', acara: 'TRIO (WANITA)' },
+            { daerah: 'RANAU', noPemain: 'B005', namaPemain: 'FAEZATUL AISYAH BINTI JAIDOL', lorong: '13', acara: 'TRIO (WANITA)' },
+            { daerah: 'RANAU', noPemain: 'B006', namaPemain: 'MYRA HAIZA BINTI HAJIMIN', lorong: '13', acara: 'TRIO (WANITA)' },
+            { daerah: 'SEMPORNA', noPemain: 'Q004', namaPemain: 'ROHAYU BINTI MOHAMAD', lorong: '9', acara: 'TRIO (WANITA)' },
+            { daerah: 'SEMPORNA', noPemain: 'Q005', namaPemain: 'NAHDHAH BINTI NADZRI', lorong: '9', acara: 'TRIO (WANITA)' },
+            { daerah: 'SEMPORNA', noPemain: 'Q006', namaPemain: '', lorong: '9', acara: 'TRIO (WANITA)' },
+            { daerah: 'TENOM', noPemain: 'F004', namaPemain: 'AFRIYANTI BINTI HARMAN', lorong: '3', acara: 'TRIO (WANITA)' },
+            { daerah: 'TENOM', noPemain: 'F005', namaPemain: 'MARDIANAH BINTI DULLAH', lorong: '3', acara: 'TRIO (WANITA)' },
+            { daerah: 'TENOM', noPemain: 'F006', namaPemain: 'FAUZIAH BINTI RUSLI', lorong: '3', acara: 'TRIO (WANITA)' },
+            { daerah: 'TUARAN', noPemain: 'W004', namaPemain: 'MURNI NAJIHAH BINTI HAMZAH', lorong: '4', acara: 'TRIO (WANITA)' },
+            { daerah: 'TUARAN', noPemain: 'W005', namaPemain: 'HAZNANY BINTI HORACE', lorong: '4', acara: 'TRIO (WANITA)' },
+            { daerah: 'TUARAN', noPemain: 'W006', namaPemain: 'NORAFSAH BINTI AWANG KATI', lorong: '4', acara: 'TRIO (WANITA)' },
+
+            // ================= TRIO VIP (CAMPURAN) =================
+            // Data ini telah disusun semula untuk setiap pemain
+            { daerah: 'BEAUFORT', noPemain: 'E007', namaPemain: 'NUR HIDAYAH BINTI KAMIS', lorong: '11', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'BEAUFORT', noPemain: 'E008', namaPemain: 'MOHD SYAZWI BIN RUSDAM', lorong: '11', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'BEAUFORT', noPemain: 'E009', namaPemain: 'AK YUZIE BIN PG MOHD YUSOF', lorong: '11', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'BELURAN', noPemain: 'J007', namaPemain: 'MUSMIDIN BIN MAIDIN', lorong: '5', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'BELURAN', noPemain: 'J008', namaPemain: 'MUHAMMAD FAHMI BIN MUSTAPHA', lorong: '5', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'BELURAN', noPemain: 'J009', namaPemain: 'MOHD NAZMI BIN AWANG KASSIM', lorong: '5', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'KENINGAU', noPemain: 'A007', namaPemain: 'MOHAMAD HADZIR BIN HASSAN', lorong: '7', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'KENINGAU', noPemain: 'A008', namaPemain: 'MJ MOHD RIZAL BIN ZAKARIA', lorong: '7', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'KENINGAU', noPemain: 'A009', namaPemain: 'NORHALIJAH BINTI SHAMSUDDIN', lorong: '7', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y007', namaPemain: 'MOHAMAD TUAH BIN ABDUL LATIF', lorong: '15', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y008', namaPemain: 'ROSNANI BINTI SIDIN', lorong: '15', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'KOTA BELUD', noPemain: 'Y009', namaPemain: 'MUDAH BIN ADMAIN', lorong: '15', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S007', namaPemain: 'SHOFRIZA WASHLAINI BINTI MUAHMMAD IYEN', lorong: '4', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S008', namaPemain: 'MD AIRULSAH BIN SALLEH', lorong: '4', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'KOTA KINABALU', noPemain: 'S009', namaPemain: 'MOHD SHUKOR BIN BAHARI', lorong: '4', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'KUNAK', noPemain: 'T007', namaPemain: 'SITI RAHIMAH BINTI OTHMAN', lorong: '12', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'KUNAK', noPemain: 'T008', namaPemain: 'NURUL AMIRA BINTI MOHD SAIFUL', lorong: '12', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'KUNAK', noPemain: 'T009', namaPemain: 'SITI MAISARAH BINTI ABDUL MALEK', lorong: '12', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P007', namaPemain: 'JEFFRI BIN DZULKIFLI', lorong: '14', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P008', namaPemain: 'GUNTUR BIN BENJARE', lorong: '14', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'LAHAD DATU', noPemain: 'P009', namaPemain: 'ROZAIN BIN TEEPO@MAD ZAIN', lorong: '14', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'PAPAR', noPemain: 'M007', namaPemain: 'PG MOHD ILHAM BIN PG MUSA', lorong: '8', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'PAPAR', noPemain: 'M008', namaPemain: 'SYAHRIN BIN SALLEH', lorong: '8', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'PAPAR', noPemain: 'M009', namaPemain: 'JUNNDIAH@JUNAIDAH BINTI MAJIT', lorong: '8', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'PENAMPANG', noPemain: 'U007', namaPemain: 'MOHD FARIZAN BIN SEMAN', lorong: '3', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'PENAMPANG', noPemain: 'U008', namaPemain: 'MOHAMMAD KHAIRUDDIN BIN JOHARI', lorong: '3', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'PENAMPANG', noPemain: 'U009', namaPemain: 'CHRISTIE PERITOS@NATASHA', lorong: '3', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'RANAU', noPemain: 'B007', namaPemain: 'SUHILIN BIN LAJIMIN', lorong: '9', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'RANAU', noPemain: 'B008', namaPemain: 'MUHAMMAD AZRUL BIN JUMSIN', lorong: '9', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'RANAU', noPemain: 'B009', namaPemain: 'ZANNAHTIKAH BINTI SISAN', lorong: '9', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'SPI JPNS', noPemain: 'SA007', namaPemain: 'ROSLAN BIN DIMING', lorong: '6', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'SPI JPNS', noPemain: 'SA008', namaPemain: 'FAIRUZ BIN SAYUATI', lorong: '6', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'SPI JPNS', noPemain: 'SA009', namaPemain: 'ZAINAB BINTI ARIFIN', lorong: '6', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'TENOM', noPemain: 'F007', namaPemain: 'ISMAWIE BIN LAHIR', lorong: '16', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'TENOM', noPemain: 'F008', namaPemain: 'AIMAN ASHRANI BIN BASINI', lorong: '16', acara: 'TRIO VIP (CAMPURAN)' },
+            { daerah: 'TENOM', noPemain: 'F009', namaPemain: 'HERYNTA T. MARGUS', lorong: '16', acara: 'TRIO VIP (CAMPURAN)' },
+        ];
+
+        // Fungsi yang mencari dan memaparkan pemain
+        function searchPlayer() {
+            // Mengambil nilai input dan menukarkannya kepada huruf besar untuk carian yang tidak sensitif kepada huruf
+            const input = document.getElementById("searchInput").value.trim().toUpperCase();
+            const tbody = document.getElementById("resultTable").getElementsByTagName("tbody")[0];
+            const messageElement = document.getElementById("searchMessage");
+            
+            // Kosongkan jadual sedia ada
+            tbody.innerHTML = "";
+            messageElement.style.display = "none";
+
+            // Jika input kosong, jangan cari apa-apa
+            if (input.length === 0) {
+                messageElement.textContent = "Sila masukkan nama atau nombor pemain.";
+                messageElement.style.display = "block";
+                return;
+            }
+
+            // Cari semua pemain yang sepadan
+            const foundPlayers = players.filter(player => {
+                const searchString = player.noPemain.toUpperCase() + " " + player.namaPemain.toUpperCase();
+                return searchString.includes(input);
+            });
+
+            // Jika pemain dijumpai, paparkan dalam jadual
+            if (foundPlayers.length > 0) {
+                foundPlayers.forEach(player => {
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td data-label="Daerah">${player.daerah}</td>
+                        <td data-label="No. Pemain">${player.noPemain}</td>
+                        <td data-label="Nama Pemain">${player.namaPemain}</td>
+                        <td data-label="Acara">${player.acara}</td>
+                        <td data-label="Lorong">${player.lorong}</td>
+                    `;
+                });
+            } else {
+                // Paparkan mesej jika tiada pemain dijumpai
+                const noResultRow = tbody.insertRow();
+                noResultRow.innerHTML = `<td colspan="5" class="message">Pemain tidak dijumpai. Sila cuba lagi.</td>`;
+            }
+        }
+    </script>
+</body>
+</html>
